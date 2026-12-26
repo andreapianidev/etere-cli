@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Unreachable } from './src/bench.js';
-import { HELP, Usage, run, tool } from './src/commands.js';
+import { HELP, Usage, optional, run, tool } from './src/commands.js';
 import { doctor } from './src/doctor.js';
 import { clients, install, snippet } from './src/install.js';
 import { serve } from './src/mcp.js';
@@ -59,7 +59,7 @@ try {
   else if (command === '--version' || command === '-v') console.log(version);
   else if (command === 'mcp' && rest[0] === 'install') mcpInstall(rest.slice(1));
   else if (command === 'mcp') serve();
-  else if (command === 'watch' || command === 'segui') await watch(Number(rest[0] ?? 30) || 30);
+  else if (command === 'watch' || command === 'segui') await watch(optional(rest[0], 'seconds') ?? 30);
   else if (command === 'doctor') {
     const report = await doctor();
     if (json) console.log(JSON.stringify(report, null, 2));
