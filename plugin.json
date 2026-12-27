@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "etere",
-  "version": "3.0.6",
+  "version": "3.0.7",
   "description": "Listen to shortwave, ham radio and air band from your AI assistant, through the Etere.AI app on your Mac: tune real receivers, find who is on the air, decode FT8, RTTY, CW and NAVTEX. Receive only.",
   "author": {
     "name": "Etere.AI",
