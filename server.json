@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.andreapianidev/etere",
+  "name": "com.etereai/etere",
   "title": "Etere.AI",
   "description": "Shortwave, ham radio and SDR listening on your Mac: tune, decode, find who is on air. Receive only.",
-  "version": "3.0.7",
+  "version": "3.0.8",
   "websiteUrl": "https://etereai.com",
   "repository": { "url": "https://github.com/etere-ai/etere-cli", "source": "github" },
   "packages": [
@@ -11,7 +11,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "etere-cli",
-      "version": "3.0.7",
+      "version": "3.0.8",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },
       "packageArguments": [{ "type": "positional", "value": "mcp" }]
