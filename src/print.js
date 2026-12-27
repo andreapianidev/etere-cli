@@ -22,6 +22,16 @@ export function print(result) {
     if (name === 'ok' || name.startsWith('untrusted')) continue;
     if (Array.isArray(value)) {
       out.push(`${name}:`);
+      const keys = Object.keys(value[0] ?? {});
+      if (keys.length && value.every(row => row && typeof row === 'object' && !Array.isArray(row)
+        && Object.keys(row).length === keys.length && keys.every(key => Object.hasOwn(row, key)))) {
+        const rows = [keys, ...value.map(row => keys.map(key => cell(row[key]).replace(/[\r\n\t]/g, ' ')))];
+        const widths = keys.map((_, i) => rows.reduce((max, row) => Math.max(max, row[i].length), 0));
+        for (const row of rows) {
+          out.push('  ' + row.map((v, i) => i === keys.length - 1 ? v : v.padEnd(widths[i])).join('  '));
+        }
+        continue;
+      }
       for (const item of value) {
         out.push(`  ${typeof item === 'object' && item ? Object.entries(item).map(([k, v]) => `${k} ${cell(v)}`).join('  ') : cell(item)}`);
       }
