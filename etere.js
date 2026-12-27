@@ -60,6 +60,7 @@ function mcpInstall(args) {
 try {
   if (['help', 'aiuto'].includes(command) || words.some((w) => w === '-h' || w === '--help')) console.log(HELP);
   else if (command === '--version' || command === '-v') console.log(version);
+  else if (command === 'completions') console.log(completions(rest[0]));
   else if (command === 'mcp' && rest[0] === 'install') mcpInstall(rest.slice(1));
   else if (command === 'mcp') serve();
   else if (command === 'watch' || command === 'segui') await watch(optional(rest[0], 'seconds') ?? 30);

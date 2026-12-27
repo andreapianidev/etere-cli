@@ -34,6 +34,7 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
   ask ["question"]                   Etere's own operator AI (one Etere credit each)
   watch [seconds]                    one line each time something changes
   tools | call <tool> [name=value]   everything an assistant can call
+  completions <bash|zsh>             print the shell completion script
   doctor                             check app, bench and assistants
   mcp                                run the MCP server on stdio
   mcp install <client> [--print]     claude-code claude-desktop codex gemini cursor vscode cline opencode
@@ -143,6 +144,49 @@ async function ask(question) {
   const from = now.lines.findLastIndex((l) => l.who === 'you' && l.text === question);
   const lines = from >= 0 ? now.lines.slice(from + 1) : now.lines.slice(before.lines.length);
   return { ok: true, note: "answered by Etere's OPER. console; a free-form question uses one Etere credit", credits_left: now.credits, waiting_for_yes: now.pending || null, lines };
+}
+
+// Names that `etere` answers to but that are neither a HELP usage line nor an alias.
+const UNLISTED = ['palinsesto', 'sentono', 'ascolta', 'prev', 'help', 'aiuto'];
+
+/** The `case` arms of a completion function; `position` is the shell's index of the command word. */
+const choiceCases = ({ commands, modes, decoders }, position, assign) => `    ${position}:*) ${assign(commands)} ;;
+    ${position + 1}:mode|${position + 1}:modo) ${assign(modes)} ;;
+    ${position + 1}:decode|${position + 1}:decodifica) ${assign(decoders)} ;;`;
+
+const SCRIPTS = {
+  bash: (choices) => `_etere() {
+  local choices=""
+  case "$COMP_CWORD:\${COMP_WORDS[1]}" in
+${choiceCases(choices, 1, (names) => `choices="${names.join(' ')}"`)}
+  esac
+  COMPREPLY=($(compgen -W "$choices" -- "\${COMP_WORDS[COMP_CWORD]}"))
+}
+complete -F _etere etere`,
+  zsh: (choices) => `_etere() {
+  local -a choices
+  case "$CURRENT:\${words[2]}" in
+${choiceCases(choices, 2, (names) => `choices=(${names.join(' ')})`)}
+  esac
+  compadd -a choices
+}
+compdef _etere etere`,
+};
+
+const helpCommands = () => HELP.split('\n\n')[1].split('\n')
+  .filter((line) => /^ {2}[a-z]/.test(line))
+  .flatMap((line) => line.trim().split(/ {2,}/)[0].split(' | '))
+  .map((usage) => usage.split(' ')[0]);
+
+const helpChoices = (pattern) => HELP.match(pattern)[1].split('|');
+
+/** The completion script of a shell, with the names and values read from HELP. */
+export function completions(shell) {
+  if (!Object.hasOwn(SCRIPTS, shell ?? '')) throw new Usage(`completions <${Object.keys(SCRIPTS).join('|')}>`);
+  const commands = [...new Set([...helpCommands(), ...Object.keys(ALIASES), ...UNLISTED])];
+  const modes = [...helpChoices(/tune <kHz> \[([^\]]+)\]/), ...helpChoices(/mode <usb\|\.{3}\|([^>]+)>/)];
+  const decoders = helpChoices(/decode <([^>]+)>/);
+  return SCRIPTS[shell]({ commands, modes, decoders });
 }
 
 export async function run(command, words) {
