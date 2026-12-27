@@ -76,7 +76,7 @@ const number = (text, what) => {
   if (text === undefined || !Number.isFinite(value)) throw new Usage(`${what}?`);
   return value;
 };
-const optional = (text, what) => (text === undefined ? undefined : number(text, what));
+export const optional = (text, what) => (text === undefined ? undefined : number(text, what));
 const word = (text, what) => {
   if (!text) throw new Usage(`${what}?`);
   return text;
