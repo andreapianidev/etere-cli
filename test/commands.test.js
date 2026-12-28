@@ -27,8 +27,11 @@ const completionScript = (shell) => execFileSync(process.execPath, [etere, 'comp
 test('every command in HELP is in the completion scripts', () => {
   const names = [...HELP.split('\n\n')[1].matchAll(/(?:^ {2}|\| )([a-z]+)/gm)].map((match) => match[1]);
   assert.ok(names.includes('state') && names.includes('sheet'));
-  for (const shell of ['bash', 'zsh']) {
-    const offered = completionScript(shell).match(/:\*\) choices=[("]([^)"]+)/)[1].split(' ');
+  for (const shell of ['bash', 'zsh', 'fish']) {
+    const script = completionScript(shell);
+    const offered = (shell === 'fish'
+      ? script.match(/-a '([^']+)'/)[1]
+      : script.match(/:\*\) choices=[("]([^)"]+)/)[1]).split(' ');
     assert.deepEqual(names.filter((name) => !offered.includes(name)), [], shell);
   }
 });
@@ -49,6 +52,10 @@ const SHELLS = {
     driver: 'compdef() { [[ "$*" == "_etere etere" ]] && registered=1; }; '
       + 'compadd() { [[ $1 == -a ]] || return 2; local name; for name in ${(P)2}; do [[ $name == "${words[CURRENT]}"* ]] && print -r -- $name; done; }; '
       + 'eval "$1"; shift; words=("$@"); CURRENT=$#; (( registered )) && _etere; true',
+  },
+  fish: {
+    flags: ['--no-config'],
+    driver: 'eval $argv[2]; complete -C (string join " " etere $argv[4..-1])',
   },
 };
 

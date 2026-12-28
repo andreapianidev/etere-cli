@@ -34,7 +34,7 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
   ask ["question"]                   Etere's own operator AI (one Etere credit each)
   watch [seconds]                    one line each time something changes
   tools | call <tool> [name=value]   everything an assistant can call
-  completions <bash|zsh>             print the shell completion script
+  completions <bash|zsh|fish>        print the shell completion script
   doctor                             check app, bench and assistants
   mcp                                run the MCP server on stdio
   mcp install <client> [--print]     claude-code claude-desktop codex gemini cursor vscode cline opencode
@@ -171,6 +171,10 @@ ${choiceCases(choices, 2, (names) => `choices=(${names.join(' ')})`)}
   compadd -a choices
 }
 compdef _etere etere`,
+  fish: (choices) => `complete -c etere -f
+complete -c etere -n 'test (count (commandline -opc)) -eq 1' -a '${choices.commands.join(' ')}'
+complete -c etere -n 'test (count (commandline -opc)) -eq 2; and contains -- (commandline -opc)[2] mode modo' -a '${choices.modes.join(' ')}'
+complete -c etere -n 'test (count (commandline -opc)) -eq 2; and contains -- (commandline -opc)[2] decode decodifica' -a '${choices.decoders.join(' ')}'`,
 };
 
 const helpCommands = () => HELP.split('\n\n')[1].split('\n')
