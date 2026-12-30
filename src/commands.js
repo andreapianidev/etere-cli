@@ -7,6 +7,8 @@ export class Usage extends Error {}
 
 export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive only)
 
+  now [language]                     find a station on the air and stop on it: start here
+  now amateurs|cb [language]         find people talking, e.g. etere now cb it
   state                              what the radio is doing
   on | off                           power
   tune <kHz> [usb|lsb|am|sam|fm|cw]  e.g. etere tune 7074 usb
@@ -16,6 +18,7 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
   receiver <key>                     listen through one of them
   search <words> | goto <id>         memories, receivers, reflectors, servers, nodes
   scan [start|stop|next|prev|spectrum|steps] [down]
+                                     stops on the first voice; next leaves it for another
   decode <cw|rtty|psk31|ft8|ft4|dsc|beacon|freedv|navtex|text|off>
   decodes [n]                        what the decoders wrote
   schedule [band] [--heard] [--language x] [--khz f] [--soon minutes]
@@ -42,14 +45,14 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
   --json                             machine readable output
   exit codes: 0 ok, 1 refused, 2 usage, 3 app unreachable, 4 needs SÌ in the app, 5 paid module
 
-Nomi italiani: stato, accendi, spegni, sintonizza, modo, filtro, ricevitori, ricevitore, cerca, vai,
+Nomi italiani: adesso (radioamatori), stato, accendi, spegni, sintonizza, modo, filtro, ricevitori, ricevitore, cerca, vai,
 ferma/avanti (scan), decodifica, decodifiche, palinsesto, sentono, ascolta, scansiona, memorie, salva,
 nominativo, modulo, offri, pannello, operatore, segui, propagazione, spot (voce, mai, ascolta),
 satelliti (ascolta), aerei, aiuto.
 Every yes/no takes yes, no, on, off, si, no.`;
 
 const ALIASES = {
-  stato: 'state', accendi: 'on', spegni: 'off', sintonizza: 'tune', modo: 'mode', filtro: 'filter',
+  adesso: 'now', stato: 'state', accendi: 'on', spegni: 'off', sintonizza: 'tune', modo: 'mode', filtro: 'filter',
   ricevitori: 'receivers', ricevitore: 'receiver', cerca: 'search', vai: 'goto', decodifica: 'decode',
   decodifiche: 'decodes', scansiona: 'sweep', memorie: 'memories', salva: 'save', nominativo: 'callsign',
   modulo: 'module', unit: 'module', offri: 'offer', pannello: 'sheet', operatore: 'ask', operator: 'ask', segui: 'watch',
@@ -116,18 +119,34 @@ async function scan([what = 'state', extra]) {
   };
   switch (what) {
     case 'state': case 'stato': return route('/scan');
-    case 'start': case 'avvia': return tool('start_scan', { direction: direction() });
-    case 'spectrum': case 'spettro': return tool('start_scan', { method: 'spectrum', direction: direction() });
-    case 'steps': case 'passi': return tool('start_scan', { method: 'steps', direction: direction() });
+    case 'start': case 'avvia': return found('start_scan', { direction: direction() });
+    case 'spectrum': case 'spettro': return found('start_scan', { method: 'spectrum', direction: direction() });
+    case 'steps': case 'passi': return found('start_scan', { method: 'steps', direction: direction() });
     case 'stop': case 'ferma': return tool('stop_scan');
-    case 'next': case 'avanti': return tool('next');
-    case 'prev': case 'indietro': return tool('next', { direction: 'down' });
+    case 'next': case 'avanti': return next('up');
+    case 'prev': case 'indietro': return next('down');
     case 'lockout': case 'lo': return route('/scan', { do: 'lockout' });
     case 'unlock': case 'sblocca': return route('/scan', { do: 'unlock', khz: number(extra, 'khz') });
     case 'method': case 'metodo': return route('/scan', { method: { passi: 'steps', spettro: 'spectrum' }[extra] ?? word(extra, 'method') });
     default: throw new Usage(`scan ${what}?`);
   }
 }
+
+const PEOPLE = { amateurs: 'amateurs', radioamatori: 'amateurs', ham: 'amateurs', hams: 'amateurs', cb: 'cb' };
+
+/** A search until it has an answer: the app hands it back every twenty seconds. `first` starts it, `name` goes on waiting. */
+async function found(name, args, first = tool(name, args)) {
+  let answer = await first;
+  for (let i = 0; i < 15 && answer.searching; i += 1) {
+    if (process.stderr.isTTY) process.stderr.write(`${answer.status || 'searching...'}\n`);
+    answer = await tool(name, args);
+  }
+  return answer.searching ? { ok: false, error: 'nothing_heard', message: 'Nobody heard yet. Try again in a few minutes.' } : answer;
+}
+
+const next = (direction) => found('start_scan', { direction }, tool('next', { direction }));
+
+const now = ([first, second]) => found('listen_now', PEOPLE[first] ? { what: PEOPLE[first], language: second } : { language: first });
 
 /** The operator console: the question goes in, its new lines come out. */
 async function ask(question) {
@@ -194,6 +213,7 @@ export async function run(command, words) {
   const [first, second, third] = words;
   switch (name) {
     case 'state': return tool('get_state');
+    case 'now': return now(words);
     case 'on': return tool('power', { on: true });
     case 'off': return tool('power', { on: false });
     case 'tune': return tool('tune', { freq_khz: number(first, 'kHz'), mode: second?.toLowerCase() });
@@ -209,8 +229,8 @@ export async function run(command, words) {
     case 'search': return tool('search_stations', { query: word(words.join(' '), 'words') });
     case 'goto': return tool('go_to', { id: word(words.join(' '), 'id') });
     case 'scan': return scan(words);
-    case 'next': return tool('next');
-    case 'prev': return tool('next', { direction: 'down' });
+    case 'next': return next('up');
+    case 'prev': return next('down');
     case 'decode': return tool('set_decoder', { decoder: word(first, 'decoder').toLowerCase() });
     case 'decodes': return tool('read_decodes', { limit: optional(first, 'n') });
     case 'schedule': {

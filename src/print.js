@@ -12,7 +12,7 @@ const radioLine = (r) => [
   r.scanning ? (r.scan_holding ? 'scan: holding' : 'scanning') : null,
   r.decoder ? `decoder ${r.decoder}` : null,
   r.waiting_for_yes ? `waiting for SÌ: ${r.waiting_for_yes}` : null,
-].filter(Boolean).join(' | ');
+].filter(Boolean).join(' | ') + [r.listening_to, r.message ?? r.advice].filter(Boolean).map((line) => `\n${line}`).join('');
 
 export function print(result) {
   if (result.freq_khz !== undefined && result.power !== undefined) return radioLine(result);

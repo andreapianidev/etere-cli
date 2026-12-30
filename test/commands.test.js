@@ -10,7 +10,7 @@ const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf
 
 test('every tool is reached by a command', () => {
   const source = read('src/commands.js') + read('etere.js');
-  const missing = JSON.parse(read('etere-tools.json')).tools.map((t) => t.name).filter((name) => !source.includes(`tool('${name}'`));
+  const missing = JSON.parse(read('etere-tools.json')).tools.map((t) => t.name).filter((name) => !new RegExp(`(tool|found)\\('${name}'`).test(source));
   assert.deepEqual(missing, []);
 });
 

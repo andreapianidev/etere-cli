@@ -118,6 +118,8 @@ npm install -g etere-cli
 
 ```sh
 etere doctor                      # is everything connected?
+etere now                         # find something on the air and stay on it
+etere now cb it                   # people talking on 27 MHz, heard from Italy
 etere on
 etere tune 7074 usb
 etere state
@@ -163,7 +165,7 @@ eval "$(etere completions bash)"
 
 ## What an assistant can do
 
-`get_state`, `power`, `tune`, `set_mode`, `set_volume`, `set_squelch`, `set_filter`, `search_stations`, `go_to`,
+`listen_now`, `get_state`, `power`, `tune`, `set_mode`, `set_volume`, `set_squelch`, `set_filter`, `search_stations`, `go_to`,
 `nearby_receivers`, `select_receiver`, `start_scan`, `stop_scan`, `next`, `set_decoder`, `read_decodes`,
 `get_schedule`, `listen_schedule`, `sweep_bands`, `heard`, `propagation`, `spots`, `hear_spot`, `satellites`, `hear_satellite`, `aircraft`, `mount_module`, `save_memory`, `list_memories`,
 `lookup_callsign`, `send_dtmf`, plus whatever a newer version of the app announces.
@@ -229,7 +231,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it is short, and it says what wil
 | iPhone Duo | Apple Watch | Android |
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/etere-ai/etere-cli/main/docs/iphone-duo.webp" height="260" alt="Etere.AI on the inner display of iPhone Duo"> | <img src="https://raw.githubusercontent.com/etere-ai/etere-cli/main/docs/apple-watch.webp" height="260" alt="Etere.AI on Apple Watch"> | <img src="https://raw.githubusercontent.com/etere-ai/etere-cli/main/docs/android.webp" height="260" alt="Etere.AI on an Android phone"> |
-| [With the iPhone app](https://etereai.com/iphone-duo/) | [With the iPhone app](https://etereai.com/apple-watch/) | [Coming soon](https://etereai.com/android/) |
+| [With the iPhone app](https://etereai.com/iphone-duo/) | [With the iPhone app](https://etereai.com/apple-watch/) | [On Google Play](https://play.google.com/store/apps/details?id=com.andreapiani.etere) |
 
 This package drives the Mac app only.
 

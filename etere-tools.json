@@ -30,9 +30,34 @@
    "readOnly": false
   },
   {
+   "name": "listen_now",
+   "title": "Find something to listen to",
+   "description": "The way to start when the user wants to hear something: a station, people talking, a language. Finds one that is on the air now, tries receivers and bands until a voice is measured, and stays there. Turns the radio on. It takes up to two minutes: on searching=true call it again with the same arguments. When heard is true, tell the user and stop. On nothing_heard say so.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string",
+      "enum": [
+       "broadcast",
+       "amateurs",
+       "cb"
+      ],
+      "description": "broadcast (default); amateurs for people talking on the ham bands; cb for the 27 MHz citizens band"
+     },
+     "language": {
+      "type": "string",
+      "description": "it, en, es, fr, de... Broadcasts in this language; for amateurs and cb, receivers in the country where it is spoken. Leave it out for the best signal in any language"
+     }
+    },
+    "additionalProperties": false
+   },
+   "readOnly": false
+  },
+  {
    "name": "tune",
    "title": "Tune",
-   "description": "Tunes the HF/VHF/UHF receiver to a frequency. Below 30 MHz it listens through web SDR receivers, above 30 MHz through OpenWebRX. Receive only.",
+   "description": "Tunes the HF/VHF/UHF receiver to a frequency the user named, waits a few seconds and says whether a voice or music is heard there (heard). Turns the radio on. Below 30 MHz it listens through web SDR receivers, above 30 MHz through OpenWebRX. To look for something to hear use listen_now or start_scan, not one tune after another. Receive only.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -52,7 +77,7 @@
        "fm",
        "cw"
       ],
-      "description": "Demodulation; omitted keeps the current one"
+      "description": "Demodulation; omitted takes the usual one for that frequency where the receiver is"
      }
     },
     "additionalProperties": false,
@@ -229,7 +254,7 @@
   {
    "name": "select_receiver",
    "title": "Listen through a receiver",
-   "description": "Listens through a receiver key returned by nearby_receivers (powers the radio on).",
+   "description": "Listens through a receiver key returned by nearby_receivers (powers the radio on). Waits a few seconds and answers with heard.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -248,7 +273,7 @@
   {
    "name": "start_scan",
    "title": "Start scanning",
-   "description": "Starts the scanner, which stops where people are talking. On a voice network it needs the user's SÌ on screen.",
+   "description": "Scans the band from the dial and stops for good on the first voice: heard=true means somebody is there and the radio stays on them. While it answers searching=true, call it again to go on waiting; it gives up after five minutes. On a voice network it needs the user's SÌ on screen.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -286,7 +311,7 @@
   {
    "name": "next",
    "title": "Next station",
-   "description": "Scanner: skips to the next (or previous) station; starts scanning if idle.",
+   "description": "Leaves the station being heard and scans on to the next (or previous) one, stopping on the first voice as start_scan does. Only when the user asks for another.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -394,7 +419,7 @@
   {
    "name": "listen_schedule",
    "title": "Listen to a broadcast",
-   "description": "Tunes the broadcast on air at this frequency through a receiver that should hear it.",
+   "description": "Tunes the broadcast on air at this frequency through a receiver that should hear it. Turns the radio on, waits for the audio and answers with heard.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -492,7 +517,7 @@
   {
    "name": "hear_spot",
    "title": "Listen to a spot",
-   "description": "Tunes a station listed by spots, through the receiver most likely to hear it.",
+   "description": "Tunes a station listed by spots, through the receiver most likely to hear it. Turns the radio on, waits for the audio and answers with heard.",
    "inputSchema": {
     "type": "object",
     "properties": {
