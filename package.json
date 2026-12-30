@@ -1,6 +1,6 @@
 {
   "name": "etere-cli",
-  "version": "3.0.9",
+  "version": "3.0.10",
   "mcpName": "com.etereai/etere",
   "description": "MCP server and command line for Etere.AI, the shortwave, ham radio and SDR receiver app for Mac. Lets Claude, Codex, Gemini, Cursor or your terminal tune KiwiSDR, OpenWebRX and other WebSDR receivers, decode FT8, RTTY and CW, and read broadcast schedules. Receive only.",
   "type": "module",
