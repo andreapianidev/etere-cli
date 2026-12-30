@@ -1,6 +1,6 @@
 {
   "name": "etere",
-  "version": "3.0.10",
+  "version": "3.0.11",
   "description": "Listen to shortwave, ham radio and air band from Gemini CLI, through the Etere.AI app on your Mac: tune real receivers, find who is on the air, decode FT8, RTTY, CW and NAVTEX. Receive only.",
   "mcpServers": {
     "etere": {
