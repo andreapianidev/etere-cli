@@ -137,8 +137,8 @@ etere ask "find me hams talking on 20 metres"
 `--json` works everywhere. `etere help` lists every command; the Italian names of the app (`stato`, `sintonizza`,
 `ricevitori`, ...) work too.
 
-**Tab completion** of commands, modes and decoders, for zsh and bash. Add the line for your shell to its startup file
-and open a new terminal.
+**Tab completion** of commands, modes and decoders, for zsh, bash and fish. Add the line for your shell to its
+startup file and open a new terminal.
 
 For zsh, in `~/.zshrc`, **after** `compinit`. If your file does not run `compinit` yet (frameworks such as Oh My Zsh
 do it for you), add the first line too:
@@ -152,6 +152,12 @@ For bash, in `~/.bash_profile` or `~/.bashrc`:
 
 ```sh
 eval "$(etere completions bash)"
+```
+
+For fish, in `~/.config/fish/config.fish`:
+
+```sh
+etere completions fish | source
 ```
 
 | Exit code | Meaning |
