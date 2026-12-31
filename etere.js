@@ -8,6 +8,7 @@ import { clients, install, snippet } from './src/install.js';
 import { serve } from './src/mcp.js';
 import { print } from './src/print.js';
 import { version } from './src/version.js';
+import { hand } from './src/workshop.js';
 
 const EXIT = { bad_argument: 2, unknown_tool: 2, app_not_running: 3, access_denied: 3, app_too_old: 3, needs_confirmation_in_app: 4, module_not_purchased: 5 };
 
@@ -58,7 +59,9 @@ function mcpInstall(args) {
 }
 
 try {
-  if (['help', 'aiuto'].includes(command) || words.some((w) => w === '-h' || w === '--help')) console.log(HELP);
+  // Its words are its own, --help and --json too.
+  if (['sim', 'simulator', 'simulatore'].includes(argv[0])) process.exitCode = await hand(argv.slice(1)).catch((e) => { console.error(`etere: ${e.message}`); return 1; });
+  else if (['help', 'aiuto'].includes(command) || words.some((w) => w === '-h' || w === '--help')) console.log(HELP);
   else if (command === '--version' || command === '-v') console.log(version);
   else if (command === 'completions') console.log(completions(rest[0]));
   else if (command === 'mcp' && rest[0] === 'install') mcpInstall(rest.slice(1));

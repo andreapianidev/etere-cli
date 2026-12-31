@@ -2,6 +2,7 @@
 // `etere` script as aliases.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { call, catalog, get, verdict } from './bench.js';
+import { build, check, create, projects } from './workshop.js';
 
 export class Usage extends Error {}
 
@@ -35,6 +36,11 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
   callsign [call] | dtmf <*3node>
   module <name> [on|off|remove] | offer <name> | sheet [name]
   ask ["question"]                   Etere's own operator AI (one Etere credit each)
+  projects                           hardware and modules made with Etere Studio, on this Mac
+  new <board|module> [title]         a project to start from: embed embed4732 pager advance rotary dial
+  build <project|folder> [board]     compile a sketch for an ESP32 board, with nothing to install
+  check <project|module.json>        is a module ready for the rack
+  sim [run <project> | ...]          Etere Hardware Simulator: etere sim --help lists its commands
   watch [seconds]                    one line each time something changes
   tools | call <tool> [name=value]   everything an assistant can call
   completions <bash|zsh|fish>        print the shell completion script
@@ -48,7 +54,7 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
 Nomi italiani: adesso (radioamatori), stato, accendi, spegni, sintonizza, modo, filtro, ricevitori, ricevitore, cerca, vai,
 ferma/avanti (scan), decodifica, decodifiche, palinsesto, sentono, ascolta, scansiona, memorie, salva,
 nominativo, modulo, offri, pannello, operatore, segui, propagazione, spot (voce, mai, ascolta),
-satelliti (ascolta), aerei, aiuto.
+satelliti (ascolta), aerei, progetti, nuovo, compila, controlla, simulatore, aiuto.
 Every yes/no takes yes, no, on, off, si, no.`;
 
 const ALIASES = {
@@ -57,6 +63,7 @@ const ALIASES = {
   decodifiche: 'decodes', scansiona: 'sweep', memorie: 'memories', salva: 'save', nominativo: 'callsign',
   modulo: 'module', unit: 'module', offri: 'offer', pannello: 'sheet', operatore: 'ask', operator: 'ask', segui: 'watch',
   propagazione: 'propagation', spot: 'spots', satelliti: 'satellites', aerei: 'aircraft',
+  progetti: 'projects', nuovo: 'new', compila: 'build', controlla: 'check', simulatore: 'sim', simulator: 'sim',
   guide: 'palinsesto', next: 'next', avanti: 'next', indietro: 'prev',
 };
 
@@ -280,6 +287,10 @@ export async function run(command, words) {
     }
     case 'offer': return route('/offer', { name: first === 'meteofax' ? 'fax' : (UNITS[first] ?? word(first, 'module')) });
     case 'sheet': return route('/sheet', first ? { name: first } : {});
+    case 'projects': return projects();
+    case 'new': return create(first, words.slice(1).join(' ') || undefined);
+    case 'build': return build(word(first, 'project'), second);
+    case 'check': return check(first);
     case 'ask': return ask(words.join(' '));
     case 'tools': return { ok: true, tools: (await catalog()).map((t) => ({ name: t.name, arguments: Object.keys(t.inputSchema.properties ?? {}).join(' ') })) };
     case 'call': {

@@ -134,6 +134,19 @@ etere satellites 5                # the next five passes
 etere ask "find me hams talking on 20 metres"
 ```
 
+The workshop, with or without the radio open:
+
+```sh
+etere new embed "My knob"          # a sketch that already tunes the radio, in ~/Etere Studio
+etere build "My knob"              # compiled for the board, with nothing to install
+etere sim run "My knob"            # on the simulated board, if you have Etere Hardware Simulator
+etere sim turn 3                  # its knob; etere sim --help lists the rest
+etere check module.json           # is a module ready for the rack of Etere.AI?
+```
+
+`etere build` sends the source to the compiler of [Etere Studio](https://studio.etereai.com), which does not keep it. It takes any
+folder with an Arduino sketch: `etere build ./sketch dial`.
+
 `--json` works everywhere. `etere help` lists every command; the Italian names of the app (`stato`, `sintonizza`,
 `ricevitori`, ...) work too.
 
@@ -174,7 +187,7 @@ etere completions fish | source
 `listen_now`, `get_state`, `power`, `tune`, `set_mode`, `set_volume`, `set_squelch`, `set_filter`, `search_stations`, `go_to`,
 `nearby_receivers`, `select_receiver`, `start_scan`, `stop_scan`, `next`, `set_decoder`, `read_decodes`,
 `get_schedule`, `listen_schedule`, `sweep_bands`, `heard`, `propagation`, `spots`, `hear_spot`, `satellites`, `hear_satellite`, `aircraft`, `mount_module`, `save_memory`, `list_memories`,
-`lookup_callsign`, `send_dtmf`, plus whatever a newer version of the app announces.
+`lookup_callsign`, `send_dtmf`, and for who builds things `list_projects`, `new_project`, `compile_firmware`, `check_module`, plus whatever a newer version of the app announces.
 
 Every answer is structured: `{"ok": true, "freq_khz": 7074, "s_meter_db": -81, ...}` or
 `{"ok": false, "error": "..."}`.

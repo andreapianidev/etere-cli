@@ -1,0 +1,97 @@
+{
+ "embed": {
+  "title": "LILYGO T-Embed",
+  "devices": [
+   "12:11:10:13:st7789-170x320"
+  ],
+  "turned": 90,
+  "encoder": [
+   2,
+   1
+  ],
+  "push": 0,
+  "keys": [],
+  "halves": true
+ },
+ "embed4732": {
+  "title": "LILYGO T-Embed SI4732",
+  "devices": [
+   "12:11:10:13:st7789-170x320",
+   "0:0x63:si4732"
+  ],
+  "turned": 90,
+  "encoder": [
+   2,
+   1
+  ],
+  "push": 0,
+  "keys": [],
+  "halves": true
+ },
+ "pager": {
+  "title": "LILYGO T-LoRa Pager",
+  "devices": [
+   "35:34:38:37:st7796-222x480"
+  ],
+  "turned": 90,
+  "encoder": [
+   41,
+   40
+  ],
+  "push": 7,
+  "keys": []
+ },
+ "advance": {
+  "title": "CrowPanel Advance 2.8",
+  "devices": [
+   "42:39:40:41:st7789",
+   "0:0x38:ft5x06"
+  ],
+  "turned": 90,
+  "keys": [],
+  "touch": true
+ },
+ "rotary": {
+  "title": "CrowPanel Rotary",
+  "devices": [
+   "10:11:9:3:gc9a01"
+  ],
+  "turned": 0,
+  "encoder": [
+   45,
+   42
+  ],
+  "push": 41,
+  "keys": []
+ },
+ "dial": {
+  "title": "ESP32-S3 DevKit",
+  "devices": [
+   "12:11:10:9:ili9341"
+  ],
+  "turned": 270,
+  "encoder": [
+   4,
+   5
+  ],
+  "push": 6,
+  "keys": [
+   {
+    "name": "power",
+    "pin": 7
+   },
+   {
+    "name": "mode",
+    "pin": 15
+   },
+   {
+    "name": "scan",
+    "pin": 16
+   },
+   {
+    "name": "save",
+    "pin": 17
+   }
+  ]
+ }
+}
