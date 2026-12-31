@@ -3,7 +3,10 @@
 import { createInterface } from 'node:readline';
 import { call, catalog } from './bench.js';
 import { version } from './version.js';
-import { tools as workshop } from './workshop.js';
+import { tools as market } from './market.js';
+import { tools as making } from './workshop.js';
+
+const workshop = [...making, ...market];
 
 const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];

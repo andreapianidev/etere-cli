@@ -142,6 +142,10 @@ etere build "My knob"              # compiled for the board, with nothing to ins
 etere sim run "My knob"            # on the simulated board, if you have Etere Hardware Simulator
 etere sim turn 3                  # its knob; etere sim --help lists the rest
 etere check module.json           # is a module ready for the rack of Etere.AI?
+etere hardware embed              # the parts of a board and the GPIO of each pin
+etere shop display                # what to buy for it, with prices and links (affiliate links: you pay the same)
+etere community                   # projects people have shared; community get <id> makes a copy
+etere share "My knob" --about "Tunes in steps of 5 kHz" --by EA8XYZ --mit
 ```
 
 `etere build` sends the source to the compiler of [Etere Studio](https://studio.etereai.com), which does not keep it. It takes any

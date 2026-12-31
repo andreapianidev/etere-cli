@@ -2,6 +2,7 @@
 // `etere` script as aliases.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { call, catalog, get, verdict } from './bench.js';
+import { community, hardware, share, shop, take } from './market.js';
 import { build, check, create, projects } from './workshop.js';
 
 export class Usage extends Error {}
@@ -40,6 +41,12 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
   new <board|module> [title]         a project to start from: embed embed4732 pager advance rotary dial
   build <project|folder> [board]     compile a sketch for an ESP32 board, with nothing to install
   check <project|module.json>        is a module ready for the rack
+  hardware [board]                   the boards, or the parts and GPIO pins of one
+  shop [words]                       boards, radios and antennas we suggest, with the link to buy
+  community [words] | community get <id>
+                                     projects people have shared; get puts a copy among yours
+  share <project> --about "..." --by <name> [--mail address] --mit
+                                     sends yours to the community, under the MIT licence
   sim [run <project> | ...]          Etere Hardware Simulator: etere sim --help lists its commands
   watch [seconds]                    one line each time something changes
   tools | call <tool> [name=value]   everything an assistant can call
@@ -54,7 +61,7 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
 Nomi italiani: adesso (radioamatori), stato, accendi, spegni, sintonizza, modo, filtro, ricevitori, ricevitore, cerca, vai,
 ferma/avanti (scan), decodifica, decodifiche, palinsesto, sentono, ascolta, scansiona, memorie, salva,
 nominativo, modulo, offri, pannello, operatore, segui, propagazione, spot (voce, mai, ascolta),
-satelliti (ascolta), aerei, progetti, nuovo, compila, controlla, simulatore, aiuto.
+satelliti (ascolta), aerei, progetti, nuovo, compila, controlla, negozio, comunita, condividi, simulatore, aiuto.
 Every yes/no takes yes, no, on, off, si, no.`;
 
 const ALIASES = {
@@ -63,7 +70,7 @@ const ALIASES = {
   decodifiche: 'decodes', scansiona: 'sweep', memorie: 'memories', salva: 'save', nominativo: 'callsign',
   modulo: 'module', unit: 'module', offri: 'offer', pannello: 'sheet', operatore: 'ask', operator: 'ask', segui: 'watch',
   propagazione: 'propagation', spot: 'spots', satelliti: 'satellites', aerei: 'aircraft',
-  progetti: 'projects', nuovo: 'new', compila: 'build', controlla: 'check', simulatore: 'sim', simulator: 'sim',
+  progetti: 'projects', nuovo: 'new', compila: 'build', controlla: 'check', simulatore: 'sim', negozio: 'shop', 'comunità': 'community', comunita: 'community', condividi: 'share', simulator: 'sim',
   guide: 'palinsesto', next: 'next', avanti: 'next', indietro: 'prev',
 };
 
@@ -291,6 +298,19 @@ export async function run(command, words) {
     case 'new': return create(first, words.slice(1).join(' ') || undefined);
     case 'build': return build(word(first, 'project'), second);
     case 'check': return check(first);
+    case 'hardware': return hardware(first);
+    case 'shop': return shop(words.join(' '));
+    case 'community': return ['get', 'prendi'].includes(first) ? take(second) : community(words.join(' '));
+    case 'share': {
+      const said = {}, rest = [];
+      for (let i = 0; i < words.length; i += 1) {
+        const [, option] = /^--(about|by|mail|mit)$/.exec(words[i]) ?? [];
+        if (option) said[option] = option === 'mit' ? true : word(words[++i], option);
+        else if (words[i].startsWith('--')) throw new Usage(`unknown option ${words[i]}`);
+        else rest.push(words[i]);
+      }
+      return share(word(rest.join(' '), 'project'), said);
+    }
     case 'ask': return ask(words.join(' '));
     case 'tools': return { ok: true, tools: (await catalog()).map((t) => ({ name: t.name, arguments: Object.keys(t.inputSchema.properties ?? {}).join(' ') })) };
     case 'call': {

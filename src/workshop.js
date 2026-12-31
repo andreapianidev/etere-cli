@@ -9,10 +9,10 @@ import { read } from './module-check.js';
 
 export const boards = JSON.parse(readFileSync(new URL('./boards.json', import.meta.url), 'utf8'));
 const SOURCE = /^(?:[\w-]+\/){0,3}[\w-][\w.-]*\.(ino|h|hpp|c|cpp)$/;
-const shelf = () => process.env.STUDIO_PROJECTS ?? path.join(os.homedir(), 'Etere Studio');
-const compiler = () => process.env.STUDIO_SERVER ?? 'https://studio.etereai.com';
-const refuse = (error, message) => ({ ok: false, error, message });
-const card = (folder) => { try { return JSON.parse(readFileSync(path.join(folder, '.studio.json'), 'utf8')); } catch { return null; } };
+export const shelf = () => process.env.STUDIO_PROJECTS ?? path.join(os.homedir(), 'Etere Studio');
+export const server = () => process.env.STUDIO_SERVER ?? 'https://studio.etereai.com';
+export const refuse = (error, message) => ({ ok: false, error, message });
+export const card = (folder) => { try { return JSON.parse(readFileSync(path.join(folder, '.studio.json'), 'utf8')); } catch { return null; } };
 
 export function projects() {
   const names = existsSync(shelf()) ? readdirSync(shelf()) : [];
@@ -61,7 +61,7 @@ export function create(what, title) {
 }
 
 /** The folder of `what`: a project by its name, a folder or a file. */
-function place(what) {
+export function place(what) {
   const named = what && path.join(shelf(), what);
   const at = what && !existsSync(what) && existsSync(named) ? named : path.resolve(what ?? '.');
   return existsSync(at) && !statSync(at).isDirectory() ? path.dirname(at) : at;
@@ -80,7 +80,7 @@ export async function build(what, board) {
   const files = Object.fromEntries(names.map((f) => [f === main ? 'firmware.ino' : f, readFileSync(path.join(sketch, f), 'utf8')]));
   let answer;
   try {
-    answer = await fetch(`${compiler()}/api/build`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ board: key, files }), signal: AbortSignal.timeout(170_000) });
+    answer = await fetch(`${server()}/api/build`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ board: key, files }), signal: AbortSignal.timeout(170_000) });
   } catch (error) { return refuse('compiler_unreachable', `the compiler does not answer: ${error.cause?.code ?? error.message}`); }
   if (answer.headers.get('content-type') === 'application/octet-stream') {
     const firmware = path.join(folder, 'firmware.bin'), bytes = Buffer.from(await answer.arrayBuffer());
