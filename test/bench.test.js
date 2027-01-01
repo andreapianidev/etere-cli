@@ -80,6 +80,7 @@ test('exit codes', async () => {
   assert.equal((await etere(['decode', 'ft8'])).code, 5);
   assert.equal((await etere(['tune', 'abc'])).code, 2);
   assert.equal((await etere(['volume', '300'])).code, 2);
+  assert.equal((await etere(['volume', ''])).code, 2);
   assert.equal((await etere(['nonsense'])).code, 2);
   const closed = await etere(['state'], { to: path.join(dir, 'nobody.sock') });
   assert.equal(closed.code, 3);
@@ -89,6 +90,12 @@ test('exit codes', async () => {
 test('a tool the app adds is offered and callable', async () => {
   const out = await etere(['call', 'aurora', 'band=20m', '--json']);
   assert.deepEqual(JSON.parse(out.out), { ok: true, band: '20m', muf_mhz: 18.2 });
+});
+
+test('MCP: the tools of the workshop refuse what does not fit, like those of the radio', async () => {
+  const ask = (id, name, args) => ({ id, method: 'tools/call', params: { name, arguments: args } });
+  const got = await mcp([ask(1, 'check_module', { project: 5 }), ask(2, 'new_project', {}), ask(3, 'community_projects', { search: 7 }), ask(4, 'hardware_pins', { board: 'nope' })]);
+  for (const id of [1, 2, 3, 4]) assert.equal(got.get(id).result?.structuredContent.error, 'bad_argument');
 });
 
 test('MCP, 2025 handshake', async () => {

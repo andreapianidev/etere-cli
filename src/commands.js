@@ -92,7 +92,7 @@ const yesNo = (text) => {
 
 const number = (text, what) => {
   const value = Number(String(text).replace(',', '.'));
-  if (text === undefined || !Number.isFinite(value)) throw new Usage(`${what}?`);
+  if (text === undefined || !String(text).trim() || !Number.isFinite(value)) throw new Usage(`${what}?`);
   return value;
 };
 export const optional = (text, what) => (text === undefined ? undefined : number(text, what));

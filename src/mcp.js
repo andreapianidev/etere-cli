@@ -1,7 +1,7 @@
 // MCP over stdio, both eras: the 2025 `initialize` handshake and the
 // stateless 2026-07-28 revision (server/discover, per-request _meta).
 import { createInterface } from 'node:readline';
-import { call, catalog } from './bench.js';
+import { call, catalog, misfit } from './bench.js';
 import { version } from './version.js';
 import { tools as market } from './market.js';
 import { tools as making } from './workshop.js';
@@ -63,7 +63,9 @@ async function handle(method, params = {}) {
     case 'tools/call': {
       const tool = workshop.find((t) => t.name === params.name) ?? (await catalog()).find((t) => t.name === params.name);
       if (!tool) throw new Refusal(-32602, `Unknown tool: ${params.name}`);
-      const result = await (tool.run ? tool.run(params.arguments ?? {}) : call(tool, params.arguments ?? {}));
+      const args = params.arguments ?? {};
+      const wrong = tool.run && misfit(tool, args);
+      const result = wrong ? { ok: false, error: 'bad_argument', message: wrong } : await (tool.run ? tool.run(args) : call(tool, args));
       return answer({ content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result, isError: !result.ok });
     }
     default:

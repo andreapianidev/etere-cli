@@ -71,7 +71,7 @@ export function misfit(tool, args) {
     if (!rule) return `unknown argument ${name}`;
     if (rule.enum && !rule.enum.includes(value)) return `${name} must be one of ${rule.enum.join(', ')}`;
     if (rule.type === 'number' || rule.type === 'integer') {
-      if (typeof value !== 'number' || !Number.isFinite(value) || (rule.type === 'integer' && !Number.isInteger(value))) return `${name} must be a ${rule.type}`;
+      if (typeof value !== 'number' || !Number.isFinite(value) || (rule.type === 'integer' && !Number.isInteger(value))) return `${name} must be ${rule.type === 'integer' ? 'an integer' : 'a number'}`;
       if (value < (rule.minimum ?? -Infinity) || value > (rule.maximum ?? Infinity)) return `${name} is out of range (${rule.minimum} to ${rule.maximum})`;
     } else if (rule.type && typeof value !== rule.type) {
       return `${name} must be a ${rule.type}`;
