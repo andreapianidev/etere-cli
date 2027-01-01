@@ -39,7 +39,8 @@ export const HELP = `etere: drive the Etere.AI radio open on this Mac (receive o
   ask ["question"]                   Etere's own operator AI (one Etere credit each)
   projects                           hardware and modules made with Etere Studio, on this Mac
   new <board|module> [title]         a project to start from: embed embed4732 pager advance rotary dial
-  build <project|folder> [board]     compile a sketch for an ESP32 board, with nothing to install
+                                     d1mini uno
+  build <project|folder> [board]     compile a sketch for its board, with nothing to install
   check <project|module.json>        is a module ready for the rack
   hardware [board]                   the boards, or the parts and GPIO pins of one
   shop [words]                       boards, radios and antennas we suggest, with the link to buy

@@ -138,6 +138,7 @@ The workshop, with or without the radio open:
 
 ```sh
 etere new embed "My knob"          # a sketch that already tunes the radio, in ~/Etere Studio
+etere new uno "My Uno"             # the same for an Arduino Uno or, with d1mini, an ESP8266
 etere build "My knob"              # compiled for the board, with nothing to install
 etere sim run "My knob"            # on the simulated board, if you have Etere Hardware Simulator
 etere sim turn 3                  # its knob; etere sim --help lists the rest

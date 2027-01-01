@@ -53,6 +53,15 @@ test('a sketch of Arduino, with the name of its folder in the mistakes', async (
   assert.match((await build(blink, 'dial')).message, /too many/);
 });
 
+test('on a small display the sketch is a small one, and the simulator is told only of wires', async () => {
+  const { project, file } = create('uno', 'Uno');
+  assert.doesNotMatch(readFileSync(file, 'utf8'), /FreeSans/);
+  answer = bin;
+  await build(project);
+  const wired = JSON.parse(readFileSync(simulated(['run', project])[1]));
+  assert.deepEqual([wired.encoder, 'mono' in wired], [[2, 3], false]);
+});
+
 test('modules', () => {
   const { file } = create('module', 'Times');
   assert.equal(check('Times').rows, 2);

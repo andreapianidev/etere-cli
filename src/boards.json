@@ -93,5 +93,33 @@
     "pin": 17
    }
   ]
+ },
+ "d1mini": {
+  "title": "D1 mini",
+  "devices": [
+   "4:5:0x3c:ssd1306"
+  ],
+  "turned": 0,
+  "encoder": [
+   14,
+   12
+  ],
+  "push": 13,
+  "keys": [],
+  "mono": true
+ },
+ "uno": {
+  "title": "Arduino Uno",
+  "devices": [
+   "0:0x3c:ssd1306"
+  ],
+  "turned": 0,
+  "encoder": [
+   2,
+   3
+  ],
+  "push": 4,
+  "keys": [],
+  "mono": true
  }
 }

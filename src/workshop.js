@@ -1,4 +1,4 @@
-// The workshop beside the radio: projects of Etere Studio, firmware for ESP32 boards, modules, and the hardware simulator.
+// The workshop beside the radio: projects of Etere Studio, firmware for ESP32, ESP8266 and Arduino Uno boards, modules, and the hardware simulator.
 // None of it needs Etere.AI open.
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -42,6 +42,27 @@ void loop() {
   board.show();
 }
 `;
+// For the displays of 128 x 64 dots in one colour.
+const SMALL = `#include <EtereBoard.h>
+
+void setup() { board.begin(); board.etere(); }
+
+void loop() {
+  board.update();
+  if (int clicks = board.turned()) board.tune(clicks * 1000);
+  static uint32_t shown = 1;
+  if (board.radio.hz == shown) return;
+  shown = board.radio.hz;
+  board.canvas.fillScreen(TFT_BLACK);
+  board.canvas.setTextSize(1);
+  board.canvas.setCursor(0, 0);
+  board.canvas.print(F("ETERE  kHz"));
+  board.canvas.setTextSize(3);
+  board.canvas.setCursor(0, 24);
+  board.canvas.print(shown / 1000.0, shown < 100000000 ? 1 : 0);
+  board.show();
+}
+`;
 const MODULE = {
   format: 1, id: 'my-module', name: 'MY MODULE', author: 'N0CALL', version: '1.0', summary: 'Where the time signals are.', look: 'clock',
   pages: [{ title: 'TIME', rows: [{ name: 'WWV', khz: 10000, mode: 'am', note: 'Fort Collins, USA' }, { name: 'BPM', khz: 5000, mode: 'am', note: 'Pucheng, China' }] }],
@@ -56,7 +77,7 @@ export function create(what, title) {
   const folder = path.join(shelf(), name), file = path.join(folder, what === 'module' ? 'module.json' : 'firmware/firmware.ino');
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(path.join(folder, '.studio.json'), JSON.stringify({ kind: what === 'module' ? 'module' : 'hardware', board: what === 'module' ? undefined : what, title: title?.trim().slice(0, 80) || plain, session: randomUUID(), made: new Date().toISOString() }));
-  writeFileSync(file, what === 'module' ? `${JSON.stringify(MODULE, null, 2)}\n` : SKETCH);
+  writeFileSync(file, what === 'module' ? `${JSON.stringify(MODULE, null, 2)}\n` : boards[what].mono ? SMALL : SKETCH);
   return { ok: true, project: name, file };
 }
 
@@ -111,7 +132,7 @@ export function simulated(words) {
   const [order, what, ...rest] = words, folder = order === 'run' && what && !Object.hasOwn(boards, what) ? place(what) : null, mine = folder && card(folder);
   if (!mine?.board) return words;
   if (!existsSync(path.join(folder, 'firmware.bin'))) throw new Error(`${path.basename(folder)} is not compiled yet: etere build "${what}"`);
-  const { title, ...wired } = boards[mine.board], file = path.join(folder, 'board.json');
+  const { title, mono, ...wired } = boards[mine.board], file = path.join(folder, 'board.json');
   writeFileSync(file, `${JSON.stringify({ name: mine.title, firmware: 'firmware.bin', ...wired, to: 'bench' }, null, 2)}\n`);
   return [order, file, ...rest];
 }
@@ -127,6 +148,6 @@ const kinds = Object.entries(boards).map(([key, b]) => `${key} (${b.title})`).jo
 export const tools = [
   { name: 'list_projects', title: 'Projects of Etere Studio', description: 'The hardware and module projects on this Mac, and which are compiled.', readOnly: true, inputSchema: { type: 'object', properties: {} }, run: () => projects() },
   { name: 'new_project', title: 'New project', description: `Makes a project folder with a sketch or a module that already works, to edit. Boards: ${kinds}.`, inputSchema: { type: 'object', properties: { what: { ...text, enum: [...Object.keys(boards), 'module'] }, title: text }, required: ['what'] }, run: (x) => create(x.what, x.title) },
-  { name: 'compile_firmware', title: 'Compile a firmware', description: 'Compiles an Arduino sketch for an ESP32-S3 board and leaves firmware.bin in its folder, or gives the mistakes with their lines. The source goes to the compiler of Etere Studio, which does not keep it. Libraries: EtereBoard (display, knob, keys, radio), LovyanGFX, ArduinoJson.', inputSchema: { type: 'object', properties: { project: { ...text, description: 'Name of a project, or a folder with a sketch' }, board: { ...text, enum: Object.keys(boards), description: 'Not needed for a project' } }, required: ['project'] }, run: (x) => build(x.project, x.board) },
+  { name: 'compile_firmware', title: 'Compile a firmware', description: 'Compiles an Arduino sketch for an ESP32-S3 board, a D1 mini or an Arduino Uno and leaves firmware.bin in its folder, or gives the mistakes with their lines. The source goes to the compiler of Etere Studio, which does not keep it. Libraries: EtereBoard (display, knob, keys, radio), ArduinoJson, and for the display LovyanGFX or, on the D1 mini and the Uno, Adafruit GFX and SSD1306.', inputSchema: { type: 'object', properties: { project: { ...text, description: 'Name of a project, or a folder with a sketch' }, board: { ...text, enum: Object.keys(boards), description: 'Not needed for a project' } }, required: ['project'] }, run: (x) => build(x.project, x.board) },
   { name: 'check_module', title: 'Check a module', description: 'Checks a module.json for the rack of Etere.AI and says the first thing wrong with it.', readOnly: true, inputSchema: { type: 'object', properties: { project: { ...text, description: 'Name of a project, a folder or a file' } }, required: ['project'] }, run: (x) => check(x.project) },
 ];

@@ -29,7 +29,8 @@ before(async () => {
 after(() => { site.close(); rmSync(dir, { recursive: true, force: true }); process.env = before_; });
 
 test('every board has its pins', () => {
-  for (const { board } of hardware().boards) assert.ok(hardware(board).parts.length > 2, board);
+  // The breadboard ones have two: the display and the knob.
+  for (const { board } of hardware().boards) assert.ok(hardware(board).parts.length >= 2 && hardware(board).parts.every((p) => p.pins), board);
   assert.equal(hardware('toString').error, 'bad_argument');
   assert.deepEqual(hardware().boards.map((b) => b.board), Object.keys(boards));
 });
